@@ -1,0 +1,808 @@
+USE [ShiftSwap]
+GO
+SET IDENTITY_INSERT [dbo].[WorkflowStages] ON 
+GO
+INSERT [dbo].[WorkflowStages] ([WorkflowStageId], [ProgramCode], [StageName], [SequenceOrder], [SLAHours], [IsActive]) VALUES (1, N'PRG-RET', N'Manager Approval', 1, 12, 1)
+GO
+INSERT [dbo].[WorkflowStages] ([WorkflowStageId], [ProgramCode], [StageName], [SequenceOrder], [SLAHours], [IsActive]) VALUES (2, N'PRG-RET', N'RTA Verification', 2, 6, 1)
+GO
+INSERT [dbo].[WorkflowStages] ([WorkflowStageId], [ProgramCode], [StageName], [SequenceOrder], [SLAHours], [IsActive]) VALUES (3, N'PRG-TEL', N'SPOC Review', 1, 24, 1)
+GO
+INSERT [dbo].[WorkflowStages] ([WorkflowStageId], [ProgramCode], [StageName], [SequenceOrder], [SLAHours], [IsActive]) VALUES (4, N'PRG-TEL', N'RTA Final Approval', 2, 12, 1)
+GO
+SET IDENTITY_INSERT [dbo].[WorkflowStages] OFF
+GO
+SET IDENTITY_INSERT [dbo].[RoleMaster] ON 
+GO
+INSERT [dbo].[RoleMaster] ([RoleId], [RoleCode], [RoleName], [Description], [IsActive]) VALUES (1, N'SuperAdmin', N'Super Administrator', N'Full system control across all programs, configurations, and administrative overrides.', 1)
+GO
+INSERT [dbo].[RoleMaster] ([RoleId], [RoleCode], [RoleName], [Description], [IsActive]) VALUES (2, N'Admin', N'Administrator', N'Program management, global configurations, location setups, and shift master definitions.', 1)
+GO
+INSERT [dbo].[RoleMaster] ([RoleId], [RoleCode], [RoleName], [Description], [IsActive]) VALUES (3, N'RTA', N'Real-Time Analyst', N'Workforce management authority; acts as stage approver and monitors operational shifts.', 1)
+GO
+INSERT [dbo].[RoleMaster] ([RoleId], [RoleCode], [RoleName], [Description], [IsActive]) VALUES (4, N'SPOC', N'Single Point of Contact', N'Account/Program lead delegated to approve swaps and program settings.', 1)
+GO
+INSERT [dbo].[RoleMaster] ([RoleId], [RoleCode], [RoleName], [Description], [IsActive]) VALUES (5, N'Manager', N'Line Manager', N'Direct supervisor resolved via EmLevel hierarchy.', 1)
+GO
+INSERT [dbo].[RoleMaster] ([RoleId], [RoleCode], [RoleName], [Description], [IsActive]) VALUES (6, N'Agent', N'Call Center Agent', N'Frontline workforce member posting or claiming shifts.', 1)
+GO
+SET IDENTITY_INSERT [dbo].[RoleMaster] OFF
+GO
+SET IDENTITY_INSERT [dbo].[WorkflowStageApprovers] ON 
+GO
+INSERT [dbo].[WorkflowStageApprovers] ([StageApproverId], [WorkflowStageId], [ApproverType], [RoleId], [SpecificEmployeeId], [IsRequired], [IsActive]) VALUES (1, 1, N'DirectManager', NULL, NULL, 1, 1)
+GO
+INSERT [dbo].[WorkflowStageApprovers] ([StageApproverId], [WorkflowStageId], [ApproverType], [RoleId], [SpecificEmployeeId], [IsRequired], [IsActive]) VALUES (2, 2, N'RTA', 3, NULL, 1, 1)
+GO
+INSERT [dbo].[WorkflowStageApprovers] ([StageApproverId], [WorkflowStageId], [ApproverType], [RoleId], [SpecificEmployeeId], [IsRequired], [IsActive]) VALUES (3, 3, N'SPOC', 4, NULL, 1, 1)
+GO
+INSERT [dbo].[WorkflowStageApprovers] ([StageApproverId], [WorkflowStageId], [ApproverType], [RoleId], [SpecificEmployeeId], [IsRequired], [IsActive]) VALUES (4, 4, N'RTA', 3, NULL, 1, 1)
+GO
+SET IDENTITY_INSERT [dbo].[WorkflowStageApprovers] OFF
+GO
+SET IDENTITY_INSERT [dbo].[MasterCodeCategories] ON 
+GO
+INSERT [dbo].[MasterCodeCategories] ([CategoryId], [CategoryCode], [CategoryName], [Description], [IsActive]) VALUES (1, N'SWAP_REQUEST_TYPE', N'Swap Request Type', N'Classification of shift swap or drop requests', 1)
+GO
+INSERT [dbo].[MasterCodeCategories] ([CategoryId], [CategoryCode], [CategoryName], [Description], [IsActive]) VALUES (2, N'SWAP_STATUS', N'Swap Status', N'Lifecycle status for swap requests and items', 1)
+GO
+INSERT [dbo].[MasterCodeCategories] ([CategoryId], [CategoryCode], [CategoryName], [Description], [IsActive]) VALUES (3, N'RULE_DOMAIN_TYPE', N'Rule Category', N'Governance and workplace dynamic rule codes', 1)
+GO
+INSERT [dbo].[MasterCodeCategories] ([CategoryId], [CategoryCode], [CategoryName], [Description], [IsActive]) VALUES (4, N'NOTIFICATION_CHAN', N'Notification Channel', N'Delivery channels for automated alerts', 1)
+GO
+INSERT [dbo].[MasterCodeCategories] ([CategoryId], [CategoryCode], [CategoryName], [Description], [IsActive]) VALUES (5, N'QUEUE_STATUS', N'Notification Status', N'Processing status for the outbound queue', 1)
+GO
+SET IDENTITY_INSERT [dbo].[MasterCodeCategories] OFF
+GO
+SET IDENTITY_INSERT [dbo].[MasterCodes] ON 
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (1, 1, N'DIRECT_SWAP', N'Direct Swap', N'Peer-to-peer specific swap between two agents', 1, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (2, 1, N'MARKETPLACE', N'Marketplace Drop', N'Posting shift to open pool for claiming', 2, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (3, 1, N'ALT_WORK_DAY', N'Alternate Work Day', N'Trading shift for an off-day work slot', 3, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (4, 2, N'PENDING_TARGET', N'Pending Target Acceptance', N'Awaiting direct swap target confirmation', 1, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (5, 2, N'PENDING_APPROVAL', N'Pending Manager/RTA Approval', N'Awaiting approval in workflow engine', 2, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (6, 2, N'APPROVED', N'Approved & Executed', N'Fully approved and schedule updated', 3, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (7, 2, N'REJECTED', N'Rejected', N'Rejected by target user or approver', 4, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (8, 2, N'CANCELLED', N'Cancelled', N'Cancelled by requester prior to execution', 5, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (9, 2, N'EXPIRED', N'Expired SLA', N'Request expired past deadline', 6, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (10, 3, N'MIN_REST_HOURS', N'Minimum Rest Hours', N'Mandatory rest gap between shifts', 1, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (11, 3, N'MAX_WEEKLY_HOURS', N'Max Weekly Work Hours', N'Cap on total weekly work hours', 2, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (12, 3, N'MAX_SWAPS_MONTH', N'Max Swaps Per Month', N'Monthly swap limit per agent', 3, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (13, 3, N'CUTOFF_LEAD_HOURS', N'Cutoff Lead Time', N'Minimum hours before shift start to submit', 4, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (14, 4, N'EMAIL', N'Email Alert', N'SMTP/Graph API Email delivery', 1, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (15, 4, N'TEAMS', N'Microsoft Teams', N'Teams Webhook/Bot notification', 2, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (16, 4, N'IN_APP', N'In-App Notification', N'Web portal UI banner/bell alert', 3, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (17, 5, N'PENDING', N'Pending Delivery', N'Waiting for background dispatch', 1, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (18, 5, N'PROCESSING', N'Processing', N'Currently being dispatched', 2, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (19, 5, N'SENT', N'Sent Successfully', N'Delivered to endpoint', 3, 1)
+GO
+INSERT [dbo].[MasterCodes] ([CodeId], [CategoryId], [CodeValue], [DisplayName], [Description], [SortOrder], [IsActive]) VALUES (20, 5, N'FAILED', N'Failed', N'Failed after max retry attempts', 4, 1)
+GO
+SET IDENTITY_INSERT [dbo].[MasterCodes] OFF
+GO
+SET IDENTITY_INSERT [dbo].[NotificationTemplates] ON 
+GO
+INSERT [dbo].[NotificationTemplates] ([TemplateId], [EventCodeId], [ChannelId], [SubjectTemplate], [BodyTemplate], [IsActive]) VALUES (1, 4, 14, N'Shift Swap Request Ticket #{TicketNumber}', N'Hello {TargetAgentName}, {RequesterName} has requested a shift swap with you for shift on {ShiftDate}. Please log in to accept or decline.', 1)
+GO
+INSERT [dbo].[NotificationTemplates] ([TemplateId], [EventCodeId], [ChannelId], [SubjectTemplate], [BodyTemplate], [IsActive]) VALUES (2, 5, 14, N'Approval Required: Swap Ticket #{TicketNumber}', N'Hello {ApproverName}, a new swap request (#{TicketNumber}) requires your review for team member {RequesterName}. SLA Target: {SLAHours}h.', 1)
+GO
+SET IDENTITY_INSERT [dbo].[NotificationTemplates] OFF
+GO
+INSERT [dbo].[ProgramMaster] ([ProgramID], [ProgramCode], [ProgramName], [IsAutoApprovalEnabled], [IsActive]) VALUES (1, 1, N'Retail Banking', 0, 1)
+GO
+INSERT [dbo].[ProgramMaster] ([ProgramID], [ProgramCode], [ProgramName], [IsAutoApprovalEnabled], [IsActive]) VALUES (2, 2, N'Healthcare Support', 0, 1)
+GO
+INSERT [dbo].[ProgramMaster] ([ProgramID], [ProgramCode], [ProgramName], [IsAutoApprovalEnabled], [IsActive]) VALUES (3, 3, N'Telecom Services', 1, 1)
+GO
+SET IDENTITY_INSERT [dbo].[SystemRules] ON 
+GO
+INSERT [dbo].[SystemRules] ([RuleId], [Domain], [RuleCodeId], [ProgramID], [NumericValue], [IsActive]) VALUES (1, N'Governance', 10, NULL, CAST(11.00 AS Decimal(10, 2)), 1)
+GO
+INSERT [dbo].[SystemRules] ([RuleId], [Domain], [RuleCodeId], [ProgramID], [NumericValue], [IsActive]) VALUES (2, N'Governance', 11, NULL, CAST(48.00 AS Decimal(10, 2)), 1)
+GO
+INSERT [dbo].[SystemRules] ([RuleId], [Domain], [RuleCodeId], [ProgramID], [NumericValue], [IsActive]) VALUES (3, N'Workplace', 12, NULL, CAST(4.00 AS Decimal(10, 2)), 1)
+GO
+INSERT [dbo].[SystemRules] ([RuleId], [Domain], [RuleCodeId], [ProgramID], [NumericValue], [IsActive]) VALUES (4, N'Governance', 13, NULL, CAST(4.00 AS Decimal(10, 2)), 1)
+GO
+INSERT [dbo].[SystemRules] ([RuleId], [Domain], [RuleCodeId], [ProgramID], [NumericValue], [IsActive]) VALUES (5, N'Governance', 13, 1, CAST(24.00 AS Decimal(10, 2)), 1)
+GO
+SET IDENTITY_INSERT [dbo].[SystemRules] OFF
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (1, N'EMP-4001', CAST(N'2026-08-16' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (2, N'EMP-4001', CAST(N'2026-08-17' AS Date), N'SHF-AM-01', CAST(N'2026-08-17T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-17T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (3, N'EMP-4001', CAST(N'2026-08-18' AS Date), N'SHF-AM-01', CAST(N'2026-08-18T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-18T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (4, N'EMP-4001', CAST(N'2026-08-19' AS Date), N'SHF-AM-01', CAST(N'2026-08-19T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-19T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (5, N'EMP-4001', CAST(N'2026-08-20' AS Date), N'SHF-AM-01', CAST(N'2026-08-20T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-20T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (6, N'EMP-4001', CAST(N'2026-08-21' AS Date), N'SHF-AM-01', CAST(N'2026-08-21T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-21T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (7, N'EMP-4001', CAST(N'2026-08-22' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (8, N'EMP-4001', CAST(N'2026-08-23' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (9, N'EMP-4001', CAST(N'2026-08-24' AS Date), N'SHF-AM-01', CAST(N'2026-08-24T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-24T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (10, N'EMP-4001', CAST(N'2026-08-25' AS Date), N'SHF-AM-01', CAST(N'2026-08-25T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-25T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (11, N'EMP-4001', CAST(N'2026-08-26' AS Date), N'SHF-AM-01', CAST(N'2026-08-26T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-26T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (12, N'EMP-4001', CAST(N'2026-08-27' AS Date), N'SHF-AM-01', CAST(N'2026-08-27T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-27T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (13, N'EMP-4001', CAST(N'2026-08-28' AS Date), N'SHF-AM-01', CAST(N'2026-08-28T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-28T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (14, N'EMP-4001', CAST(N'2026-08-29' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (15, N'EMP-4001', CAST(N'2026-08-30' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (16, N'EMP-4001', CAST(N'2026-08-31' AS Date), N'SHF-AM-01', CAST(N'2026-08-31T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-31T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (17, N'EMP-4001', CAST(N'2026-09-01' AS Date), N'SHF-AM-01', CAST(N'2026-09-01T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-01T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (18, N'EMP-4001', CAST(N'2026-09-02' AS Date), N'SHF-AM-01', CAST(N'2026-09-02T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-02T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (19, N'EMP-4001', CAST(N'2026-09-03' AS Date), N'SHF-AM-01', CAST(N'2026-09-03T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-03T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (20, N'EMP-4001', CAST(N'2026-09-04' AS Date), N'SHF-AM-01', CAST(N'2026-09-04T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-04T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (21, N'EMP-4001', CAST(N'2026-09-05' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (22, N'EMP-4001', CAST(N'2026-09-06' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (23, N'EMP-4001', CAST(N'2026-09-07' AS Date), N'SHF-AM-01', CAST(N'2026-09-07T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-07T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (24, N'EMP-4001', CAST(N'2026-09-08' AS Date), N'SHF-AM-01', CAST(N'2026-09-08T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-08T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (25, N'EMP-4001', CAST(N'2026-09-09' AS Date), N'SHF-AM-01', CAST(N'2026-09-09T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-09T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (26, N'EMP-4001', CAST(N'2026-09-10' AS Date), N'SHF-AM-01', CAST(N'2026-09-10T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-10T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (27, N'EMP-4001', CAST(N'2026-09-11' AS Date), N'SHF-AM-01', CAST(N'2026-09-11T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-11T15:30:00.0000000' AS DateTime2), 1, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (28, N'EMP-4001', CAST(N'2026-09-12' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (62, N'EMP-4002', CAST(N'2026-08-16' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (63, N'EMP-4002', CAST(N'2026-08-17' AS Date), N'SHF-PM-02', CAST(N'2026-08-17T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-17T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (64, N'EMP-4002', CAST(N'2026-08-18' AS Date), N'SHF-PM-02', CAST(N'2026-08-18T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-18T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (65, N'EMP-4002', CAST(N'2026-08-19' AS Date), N'SHF-PM-02', CAST(N'2026-08-19T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-19T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (66, N'EMP-4002', CAST(N'2026-08-20' AS Date), N'SHF-PM-02', CAST(N'2026-08-20T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-20T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (67, N'EMP-4002', CAST(N'2026-08-21' AS Date), N'SHF-PM-02', CAST(N'2026-08-21T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-21T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (68, N'EMP-4002', CAST(N'2026-08-22' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (69, N'EMP-4002', CAST(N'2026-08-23' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (70, N'EMP-4002', CAST(N'2026-08-24' AS Date), N'SHF-PM-02', CAST(N'2026-08-24T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-24T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (71, N'EMP-4002', CAST(N'2026-08-25' AS Date), N'SHF-PM-02', CAST(N'2026-08-25T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-25T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (72, N'EMP-4002', CAST(N'2026-08-26' AS Date), N'SHF-PM-02', CAST(N'2026-08-26T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-26T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (73, N'EMP-4002', CAST(N'2026-08-27' AS Date), N'SHF-PM-02', CAST(N'2026-08-27T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-27T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (74, N'EMP-4002', CAST(N'2026-08-28' AS Date), N'SHF-PM-02', CAST(N'2026-08-28T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-28T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (75, N'EMP-4002', CAST(N'2026-08-29' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (76, N'EMP-4002', CAST(N'2026-08-30' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (77, N'EMP-4002', CAST(N'2026-08-31' AS Date), N'SHF-PM-02', CAST(N'2026-08-31T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-31T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (78, N'EMP-4002', CAST(N'2026-09-01' AS Date), N'SHF-PM-02', CAST(N'2026-09-01T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-01T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (79, N'EMP-4002', CAST(N'2026-09-02' AS Date), N'SHF-PM-02', CAST(N'2026-09-02T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-02T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (80, N'EMP-4002', CAST(N'2026-09-03' AS Date), N'SHF-PM-02', CAST(N'2026-09-03T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-03T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (81, N'EMP-4002', CAST(N'2026-09-04' AS Date), N'SHF-PM-02', CAST(N'2026-09-04T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-04T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (82, N'EMP-4002', CAST(N'2026-09-05' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (83, N'EMP-4002', CAST(N'2026-09-06' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (84, N'EMP-4002', CAST(N'2026-09-07' AS Date), N'SHF-PM-02', CAST(N'2026-09-07T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-07T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (85, N'EMP-4002', CAST(N'2026-09-08' AS Date), N'SHF-PM-02', CAST(N'2026-09-08T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-08T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (86, N'EMP-4002', CAST(N'2026-09-09' AS Date), N'SHF-PM-02', CAST(N'2026-09-09T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-09T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (87, N'EMP-4002', CAST(N'2026-09-10' AS Date), N'SHF-PM-02', CAST(N'2026-09-10T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-10T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (88, N'EMP-4002', CAST(N'2026-09-11' AS Date), N'SHF-PM-02', CAST(N'2026-09-11T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-11T22:00:00.0000000' AS DateTime2), 1, 1, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveSchedule] ([ActiveScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag], [LastSyncedAt]) VALUES (89, N'EMP-4002', CAST(N'2026-09-12' AS Date), NULL, NULL, NULL, 3, 0, CAST(N'2026-08-16T06:50:46.8400000' AS DateTime2))
+GO
+SET IDENTITY_INSERT [dbo].[ShiftIntervalCategories] ON 
+GO
+INSERT [dbo].[ShiftIntervalCategories] ([IntervalCategoryId], [CategoryCode], [DisplayName], [StartTimeOfDay], [EndTimeOfDay], [IconKey], [BadgeColorHex], [SortOrder], [IsActive]) VALUES (1, N'MORNING', N'Morning Shift', CAST(N'06:00:00' AS Time), CAST(N'12:00:00' AS Time), N'sun-rising', N'#F59E0B', 1, 1)
+GO
+INSERT [dbo].[ShiftIntervalCategories] ([IntervalCategoryId], [CategoryCode], [DisplayName], [StartTimeOfDay], [EndTimeOfDay], [IconKey], [BadgeColorHex], [SortOrder], [IsActive]) VALUES (2, N'AFTERNOON', N'Afternoon Shift', CAST(N'12:00:00' AS Time), CAST(N'18:00:00' AS Time), N'sun-max', N'#3B82F6', 2, 1)
+GO
+INSERT [dbo].[ShiftIntervalCategories] ([IntervalCategoryId], [CategoryCode], [DisplayName], [StartTimeOfDay], [EndTimeOfDay], [IconKey], [BadgeColorHex], [SortOrder], [IsActive]) VALUES (3, N'EVENING', N'Evening Shift', CAST(N'18:00:00' AS Time), CAST(N'00:00:00' AS Time), N'moon-stars', N'#8B5CF6', 3, 1)
+GO
+INSERT [dbo].[ShiftIntervalCategories] ([IntervalCategoryId], [CategoryCode], [DisplayName], [StartTimeOfDay], [EndTimeOfDay], [IconKey], [BadgeColorHex], [SortOrder], [IsActive]) VALUES (4, N'NIGHT', N'Night Shift', CAST(N'00:00:00' AS Time), CAST(N'06:00:00' AS Time), N'moon-eclipse', N'#1E293B', 4, 1)
+GO
+SET IDENTITY_INSERT [dbo].[ShiftIntervalCategories] OFF
+GO
+INSERT [dbo].[ShiftMaster] ([ShiftCode], [StartTime], [EndTime], [IntervalCategoryId], [IsActive]) VALUES (N'SHF-AM-01', CAST(N'07:00:00' AS Time), CAST(N'15:30:00' AS Time), 1, 1)
+GO
+INSERT [dbo].[ShiftMaster] ([ShiftCode], [StartTime], [EndTime], [IntervalCategoryId], [IsActive]) VALUES (N'SHF-AM-02', CAST(N'08:00:00' AS Time), CAST(N'16:30:00' AS Time), 1, 1)
+GO
+INSERT [dbo].[ShiftMaster] ([ShiftCode], [StartTime], [EndTime], [IntervalCategoryId], [IsActive]) VALUES (N'SHF-NT-01', CAST(N'23:00:00' AS Time), CAST(N'07:30:00' AS Time), 4, 1)
+GO
+INSERT [dbo].[ShiftMaster] ([ShiftCode], [StartTime], [EndTime], [IntervalCategoryId], [IsActive]) VALUES (N'SHF-PM-01', CAST(N'13:00:00' AS Time), CAST(N'21:30:00' AS Time), 2, 1)
+GO
+INSERT [dbo].[ShiftMaster] ([ShiftCode], [StartTime], [EndTime], [IntervalCategoryId], [IsActive]) VALUES (N'SHF-PM-02', CAST(N'15:00:00' AS Time), CAST(N'23:30:00' AS Time), 3, 1)
+GO
+SET IDENTITY_INSERT [dbo].[Schedule] ON 
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (1, N'EMP-4001', CAST(N'2026-08-16' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (2, N'EMP-4001', CAST(N'2026-08-17' AS Date), N'SHF-AM-01', CAST(N'2026-08-17T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-17T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (3, N'EMP-4001', CAST(N'2026-08-18' AS Date), N'SHF-AM-01', CAST(N'2026-08-18T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-18T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (4, N'EMP-4001', CAST(N'2026-08-19' AS Date), N'SHF-AM-01', CAST(N'2026-08-19T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-19T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (5, N'EMP-4001', CAST(N'2026-08-20' AS Date), N'SHF-AM-01', CAST(N'2026-08-20T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-20T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (6, N'EMP-4001', CAST(N'2026-08-21' AS Date), N'SHF-AM-01', CAST(N'2026-08-21T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-21T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (7, N'EMP-4001', CAST(N'2026-08-22' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (8, N'EMP-4001', CAST(N'2026-08-23' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (9, N'EMP-4001', CAST(N'2026-08-24' AS Date), N'SHF-AM-01', CAST(N'2026-08-24T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-24T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (10, N'EMP-4001', CAST(N'2026-08-25' AS Date), N'SHF-AM-01', CAST(N'2026-08-25T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-25T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (11, N'EMP-4001', CAST(N'2026-08-26' AS Date), N'SHF-AM-01', CAST(N'2026-08-26T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-26T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (12, N'EMP-4001', CAST(N'2026-08-27' AS Date), N'SHF-AM-01', CAST(N'2026-08-27T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-27T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (13, N'EMP-4001', CAST(N'2026-08-28' AS Date), N'SHF-AM-01', CAST(N'2026-08-28T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-28T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (14, N'EMP-4001', CAST(N'2026-08-29' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (15, N'EMP-4001', CAST(N'2026-08-30' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (16, N'EMP-4001', CAST(N'2026-08-31' AS Date), N'SHF-AM-01', CAST(N'2026-08-31T07:00:00.0000000' AS DateTime2), CAST(N'2026-08-31T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (17, N'EMP-4001', CAST(N'2026-09-01' AS Date), N'SHF-AM-01', CAST(N'2026-09-01T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-01T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (18, N'EMP-4001', CAST(N'2026-09-02' AS Date), N'SHF-AM-01', CAST(N'2026-09-02T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-02T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (19, N'EMP-4001', CAST(N'2026-09-03' AS Date), N'SHF-AM-01', CAST(N'2026-09-03T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-03T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (20, N'EMP-4001', CAST(N'2026-09-04' AS Date), N'SHF-AM-01', CAST(N'2026-09-04T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-04T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (21, N'EMP-4001', CAST(N'2026-09-05' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (22, N'EMP-4001', CAST(N'2026-09-06' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (23, N'EMP-4001', CAST(N'2026-09-07' AS Date), N'SHF-AM-01', CAST(N'2026-09-07T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-07T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (24, N'EMP-4001', CAST(N'2026-09-08' AS Date), N'SHF-AM-01', CAST(N'2026-09-08T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-08T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (25, N'EMP-4001', CAST(N'2026-09-09' AS Date), N'SHF-AM-01', CAST(N'2026-09-09T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-09T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (26, N'EMP-4001', CAST(N'2026-09-10' AS Date), N'SHF-AM-01', CAST(N'2026-09-10T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-10T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (27, N'EMP-4001', CAST(N'2026-09-11' AS Date), N'SHF-AM-01', CAST(N'2026-09-11T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-11T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (28, N'EMP-4001', CAST(N'2026-09-12' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (29, N'EMP-4001', CAST(N'2026-09-13' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (30, N'EMP-4001', CAST(N'2026-09-14' AS Date), N'SHF-AM-01', CAST(N'2026-09-14T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-14T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (31, N'EMP-4001', CAST(N'2026-09-15' AS Date), N'SHF-AM-01', CAST(N'2026-09-15T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-15T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (32, N'EMP-4001', CAST(N'2026-09-16' AS Date), N'SHF-AM-01', CAST(N'2026-09-16T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-16T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (33, N'EMP-4001', CAST(N'2026-09-17' AS Date), N'SHF-AM-01', CAST(N'2026-09-17T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-17T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (34, N'EMP-4001', CAST(N'2026-09-18' AS Date), N'SHF-AM-01', CAST(N'2026-09-18T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-18T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (35, N'EMP-4001', CAST(N'2026-09-19' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (36, N'EMP-4001', CAST(N'2026-09-20' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (37, N'EMP-4001', CAST(N'2026-09-21' AS Date), N'SHF-AM-01', CAST(N'2026-09-21T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-21T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (38, N'EMP-4001', CAST(N'2026-09-22' AS Date), N'SHF-AM-01', CAST(N'2026-09-22T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-22T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (39, N'EMP-4001', CAST(N'2026-09-23' AS Date), N'SHF-AM-01', CAST(N'2026-09-23T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-23T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (40, N'EMP-4001', CAST(N'2026-09-24' AS Date), N'SHF-AM-01', CAST(N'2026-09-24T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-24T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (41, N'EMP-4001', CAST(N'2026-09-25' AS Date), N'SHF-AM-01', CAST(N'2026-09-25T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-25T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (42, N'EMP-4001', CAST(N'2026-09-26' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (43, N'EMP-4001', CAST(N'2026-09-27' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (44, N'EMP-4001', CAST(N'2026-09-28' AS Date), N'SHF-AM-01', CAST(N'2026-09-28T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-28T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (45, N'EMP-4001', CAST(N'2026-09-29' AS Date), N'SHF-AM-01', CAST(N'2026-09-29T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-29T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (46, N'EMP-4001', CAST(N'2026-09-30' AS Date), N'SHF-AM-01', CAST(N'2026-09-30T07:00:00.0000000' AS DateTime2), CAST(N'2026-09-30T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (47, N'EMP-4001', CAST(N'2026-10-01' AS Date), N'SHF-AM-01', CAST(N'2026-10-01T07:00:00.0000000' AS DateTime2), CAST(N'2026-10-01T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (48, N'EMP-4001', CAST(N'2026-10-02' AS Date), N'SHF-AM-01', CAST(N'2026-10-02T07:00:00.0000000' AS DateTime2), CAST(N'2026-10-02T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (49, N'EMP-4001', CAST(N'2026-10-03' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (50, N'EMP-4001', CAST(N'2026-10-04' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (51, N'EMP-4001', CAST(N'2026-10-05' AS Date), N'SHF-AM-01', CAST(N'2026-10-05T07:00:00.0000000' AS DateTime2), CAST(N'2026-10-05T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (52, N'EMP-4001', CAST(N'2026-10-06' AS Date), N'SHF-AM-01', CAST(N'2026-10-06T07:00:00.0000000' AS DateTime2), CAST(N'2026-10-06T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (53, N'EMP-4001', CAST(N'2026-10-07' AS Date), N'SHF-AM-01', CAST(N'2026-10-07T07:00:00.0000000' AS DateTime2), CAST(N'2026-10-07T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (54, N'EMP-4001', CAST(N'2026-10-08' AS Date), N'SHF-AM-01', CAST(N'2026-10-08T07:00:00.0000000' AS DateTime2), CAST(N'2026-10-08T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (55, N'EMP-4001', CAST(N'2026-10-09' AS Date), N'SHF-AM-01', CAST(N'2026-10-09T07:00:00.0000000' AS DateTime2), CAST(N'2026-10-09T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (56, N'EMP-4001', CAST(N'2026-10-10' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (57, N'EMP-4001', CAST(N'2026-10-11' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (58, N'EMP-4001', CAST(N'2026-10-12' AS Date), N'SHF-AM-01', CAST(N'2026-10-12T07:00:00.0000000' AS DateTime2), CAST(N'2026-10-12T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (59, N'EMP-4001', CAST(N'2026-10-13' AS Date), N'SHF-AM-01', CAST(N'2026-10-13T07:00:00.0000000' AS DateTime2), CAST(N'2026-10-13T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (60, N'EMP-4001', CAST(N'2026-10-14' AS Date), N'SHF-AM-01', CAST(N'2026-10-14T07:00:00.0000000' AS DateTime2), CAST(N'2026-10-14T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (61, N'EMP-4001', CAST(N'2026-10-15' AS Date), N'SHF-AM-01', CAST(N'2026-10-15T07:00:00.0000000' AS DateTime2), CAST(N'2026-10-15T15:30:00.0000000' AS DateTime2), 1, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (62, N'EMP-4002', CAST(N'2026-08-16' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (63, N'EMP-4002', CAST(N'2026-08-17' AS Date), N'SHF-PM-02', CAST(N'2026-08-17T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-17T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (64, N'EMP-4002', CAST(N'2026-08-18' AS Date), N'SHF-PM-02', CAST(N'2026-08-18T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-18T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (65, N'EMP-4002', CAST(N'2026-08-19' AS Date), N'SHF-PM-02', CAST(N'2026-08-19T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-19T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (66, N'EMP-4002', CAST(N'2026-08-20' AS Date), N'SHF-PM-02', CAST(N'2026-08-20T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-20T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (67, N'EMP-4002', CAST(N'2026-08-21' AS Date), N'SHF-PM-02', CAST(N'2026-08-21T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-21T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (68, N'EMP-4002', CAST(N'2026-08-22' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (69, N'EMP-4002', CAST(N'2026-08-23' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (70, N'EMP-4002', CAST(N'2026-08-24' AS Date), N'SHF-PM-02', CAST(N'2026-08-24T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-24T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (71, N'EMP-4002', CAST(N'2026-08-25' AS Date), N'SHF-PM-02', CAST(N'2026-08-25T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-25T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (72, N'EMP-4002', CAST(N'2026-08-26' AS Date), N'SHF-PM-02', CAST(N'2026-08-26T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-26T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (73, N'EMP-4002', CAST(N'2026-08-27' AS Date), N'SHF-PM-02', CAST(N'2026-08-27T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-27T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (74, N'EMP-4002', CAST(N'2026-08-28' AS Date), N'SHF-PM-02', CAST(N'2026-08-28T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-28T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (75, N'EMP-4002', CAST(N'2026-08-29' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (76, N'EMP-4002', CAST(N'2026-08-30' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (77, N'EMP-4002', CAST(N'2026-08-31' AS Date), N'SHF-PM-02', CAST(N'2026-08-31T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-31T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (78, N'EMP-4002', CAST(N'2026-09-01' AS Date), N'SHF-PM-02', CAST(N'2026-09-01T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-01T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (79, N'EMP-4002', CAST(N'2026-09-02' AS Date), N'SHF-PM-02', CAST(N'2026-09-02T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-02T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (80, N'EMP-4002', CAST(N'2026-09-03' AS Date), N'SHF-PM-02', CAST(N'2026-09-03T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-03T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (81, N'EMP-4002', CAST(N'2026-09-04' AS Date), N'SHF-PM-02', CAST(N'2026-09-04T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-04T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (82, N'EMP-4002', CAST(N'2026-09-05' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (83, N'EMP-4002', CAST(N'2026-09-06' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (84, N'EMP-4002', CAST(N'2026-09-07' AS Date), N'SHF-PM-02', CAST(N'2026-09-07T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-07T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (85, N'EMP-4002', CAST(N'2026-09-08' AS Date), N'SHF-PM-02', CAST(N'2026-09-08T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-08T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (86, N'EMP-4002', CAST(N'2026-09-09' AS Date), N'SHF-PM-02', CAST(N'2026-09-09T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-09T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (87, N'EMP-4002', CAST(N'2026-09-10' AS Date), N'SHF-PM-02', CAST(N'2026-09-10T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-10T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (88, N'EMP-4002', CAST(N'2026-09-11' AS Date), N'SHF-PM-02', CAST(N'2026-09-11T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-11T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (89, N'EMP-4002', CAST(N'2026-09-12' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (90, N'EMP-4002', CAST(N'2026-09-13' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (91, N'EMP-4002', CAST(N'2026-09-14' AS Date), N'SHF-PM-02', CAST(N'2026-09-14T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-14T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (92, N'EMP-4002', CAST(N'2026-09-15' AS Date), N'SHF-PM-02', CAST(N'2026-09-15T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-15T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (93, N'EMP-4002', CAST(N'2026-09-16' AS Date), N'SHF-PM-02', CAST(N'2026-09-16T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-16T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (94, N'EMP-4002', CAST(N'2026-09-17' AS Date), N'SHF-PM-02', CAST(N'2026-09-17T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-17T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (95, N'EMP-4002', CAST(N'2026-09-18' AS Date), N'SHF-PM-02', CAST(N'2026-09-18T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-18T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (96, N'EMP-4002', CAST(N'2026-09-19' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (97, N'EMP-4002', CAST(N'2026-09-20' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (98, N'EMP-4002', CAST(N'2026-09-21' AS Date), N'SHF-PM-02', CAST(N'2026-09-21T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-21T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (99, N'EMP-4002', CAST(N'2026-09-22' AS Date), N'SHF-PM-02', CAST(N'2026-09-22T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-22T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (100, N'EMP-4002', CAST(N'2026-09-23' AS Date), N'SHF-PM-02', CAST(N'2026-09-23T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-23T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (101, N'EMP-4002', CAST(N'2026-09-24' AS Date), N'SHF-PM-02', CAST(N'2026-09-24T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-24T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (102, N'EMP-4002', CAST(N'2026-09-25' AS Date), N'SHF-PM-02', CAST(N'2026-09-25T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-25T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (103, N'EMP-4002', CAST(N'2026-09-26' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (104, N'EMP-4002', CAST(N'2026-09-27' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (105, N'EMP-4002', CAST(N'2026-09-28' AS Date), N'SHF-PM-02', CAST(N'2026-09-28T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-28T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (106, N'EMP-4002', CAST(N'2026-09-29' AS Date), N'SHF-PM-02', CAST(N'2026-09-29T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-29T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (107, N'EMP-4002', CAST(N'2026-09-30' AS Date), N'SHF-PM-02', CAST(N'2026-09-30T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-30T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (108, N'EMP-4002', CAST(N'2026-10-01' AS Date), N'SHF-PM-02', CAST(N'2026-10-01T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-01T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (109, N'EMP-4002', CAST(N'2026-10-02' AS Date), N'SHF-PM-02', CAST(N'2026-10-02T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-02T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (110, N'EMP-4002', CAST(N'2026-10-03' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (111, N'EMP-4002', CAST(N'2026-10-04' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (112, N'EMP-4002', CAST(N'2026-10-05' AS Date), N'SHF-PM-02', CAST(N'2026-10-05T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-05T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (113, N'EMP-4002', CAST(N'2026-10-06' AS Date), N'SHF-PM-02', CAST(N'2026-10-06T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-06T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (114, N'EMP-4002', CAST(N'2026-10-07' AS Date), N'SHF-PM-02', CAST(N'2026-10-07T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-07T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (115, N'EMP-4002', CAST(N'2026-10-08' AS Date), N'SHF-PM-02', CAST(N'2026-10-08T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-08T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (116, N'EMP-4002', CAST(N'2026-10-09' AS Date), N'SHF-PM-02', CAST(N'2026-10-09T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-09T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (117, N'EMP-4002', CAST(N'2026-10-10' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (118, N'EMP-4002', CAST(N'2026-10-11' AS Date), NULL, NULL, NULL, 3, 0)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (119, N'EMP-4002', CAST(N'2026-10-12' AS Date), N'SHF-PM-02', CAST(N'2026-10-12T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-12T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (120, N'EMP-4002', CAST(N'2026-10-13' AS Date), N'SHF-PM-02', CAST(N'2026-10-13T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-13T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (121, N'EMP-4002', CAST(N'2026-10-14' AS Date), N'SHF-PM-02', CAST(N'2026-10-14T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-14T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+INSERT [dbo].[Schedule] ([ScheduleId], [EmployeeId], [ScheduleDate], [ShiftCode], [StartTime], [EndTime], [WorkFlag], [SplitShiftFlag]) VALUES (122, N'EMP-4002', CAST(N'2026-10-15' AS Date), N'SHF-PM-02', CAST(N'2026-10-15T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-15T22:00:00.0000000' AS DateTime2), 1, 1)
+GO
+SET IDENTITY_INSERT [dbo].[Schedule] OFF
+GO
+INSERT [dbo].[EmployeeMaster] ([EmployeeId], [EmailId], [EmLevel], [ProgramID], [LocationCode], [IsActive]) VALUES (N'EMP-1001', N'super.admin@contactcenter.com', N'1', 1, N'LOC-NY', 1)
+GO
+INSERT [dbo].[EmployeeMaster] ([EmployeeId], [EmailId], [EmLevel], [ProgramID], [LocationCode], [IsActive]) VALUES (N'EMP-2001', N'retail.spoc@contactcenter.com', N'1.1', 1, N'LOC-NY', 1)
+GO
+INSERT [dbo].[EmployeeMaster] ([EmployeeId], [EmailId], [EmLevel], [ProgramID], [LocationCode], [IsActive]) VALUES (N'EMP-3001', N'john.manager@contactcenter.com', N'1.1.1', 1, N'LOC-NY', 1)
+GO
+INSERT [dbo].[EmployeeMaster] ([EmployeeId], [EmailId], [EmLevel], [ProgramID], [LocationCode], [IsActive]) VALUES (N'EMP-4001', N'agent.alice@contactcenter.com', N'1.1.1.1', 1, N'LOC-NY', 1)
+GO
+INSERT [dbo].[EmployeeMaster] ([EmployeeId], [EmailId], [EmLevel], [ProgramID], [LocationCode], [IsActive]) VALUES (N'EMP-4002', N'agent.bob@contactcenter.com', N'1.1.1.2', 1, N'LOC-NY', 1)
+GO
+INSERT [dbo].[EmployeeMaster] ([EmployeeId], [EmailId], [EmLevel], [ProgramID], [LocationCode], [IsActive]) VALUES (N'EMP-5001', N'rta.analyst@contactcenter.com', N'1.2', 1, N'LOC-BLR', 1)
+GO
+SET IDENTITY_INSERT [dbo].[UserRoles] ON 
+GO
+INSERT [dbo].[UserRoles] ([UserRoleId], [EmployeeId], [RoleId], [ProgramID], [AssignedByEmployeeId], [IsActive]) VALUES (1, N'EMP-1001', 1, NULL, N'EMP-1001', 1)
+GO
+INSERT [dbo].[UserRoles] ([UserRoleId], [EmployeeId], [RoleId], [ProgramID], [AssignedByEmployeeId], [IsActive]) VALUES (2, N'EMP-2001', 4, 1, N'EMP-1001', 1)
+GO
+INSERT [dbo].[UserRoles] ([UserRoleId], [EmployeeId], [RoleId], [ProgramID], [AssignedByEmployeeId], [IsActive]) VALUES (3, N'EMP-2001', 2, 1, N'EMP-1001', 1)
+GO
+INSERT [dbo].[UserRoles] ([UserRoleId], [EmployeeId], [RoleId], [ProgramID], [AssignedByEmployeeId], [IsActive]) VALUES (4, N'EMP-3001', 5, 1, N'EMP-2001', 1)
+GO
+INSERT [dbo].[UserRoles] ([UserRoleId], [EmployeeId], [RoleId], [ProgramID], [AssignedByEmployeeId], [IsActive]) VALUES (5, N'EMP-4001', 6, 1, N'EMP-3001', 1)
+GO
+INSERT [dbo].[UserRoles] ([UserRoleId], [EmployeeId], [RoleId], [ProgramID], [AssignedByEmployeeId], [IsActive]) VALUES (6, N'EMP-4002', 6, 1, N'EMP-3001', 1)
+GO
+INSERT [dbo].[UserRoles] ([UserRoleId], [EmployeeId], [RoleId], [ProgramID], [AssignedByEmployeeId], [IsActive]) VALUES (7, N'EMP-5001', 3, 1, N'EMP-2001', 1)
+GO
+SET IDENTITY_INSERT [dbo].[UserRoles] OFF
+GO
+SET IDENTITY_INSERT [dbo].[ScheduleSplit] ON 
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (1, 63, 1, CAST(N'2026-08-17T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-17T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (45, 63, 2, CAST(N'2026-08-17T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-17T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (2, 64, 1, CAST(N'2026-08-18T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-18T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (46, 64, 2, CAST(N'2026-08-18T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-18T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (3, 65, 1, CAST(N'2026-08-19T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-19T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (47, 65, 2, CAST(N'2026-08-19T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-19T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (4, 66, 1, CAST(N'2026-08-20T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-20T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (48, 66, 2, CAST(N'2026-08-20T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-20T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (5, 67, 1, CAST(N'2026-08-21T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-21T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (49, 67, 2, CAST(N'2026-08-21T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-21T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (6, 70, 1, CAST(N'2026-08-24T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-24T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (50, 70, 2, CAST(N'2026-08-24T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-24T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (7, 71, 1, CAST(N'2026-08-25T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-25T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (51, 71, 2, CAST(N'2026-08-25T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-25T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (8, 72, 1, CAST(N'2026-08-26T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-26T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (52, 72, 2, CAST(N'2026-08-26T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-26T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (9, 73, 1, CAST(N'2026-08-27T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-27T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (53, 73, 2, CAST(N'2026-08-27T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-27T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (10, 74, 1, CAST(N'2026-08-28T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-28T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (54, 74, 2, CAST(N'2026-08-28T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-28T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (11, 77, 1, CAST(N'2026-08-31T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-31T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (55, 77, 2, CAST(N'2026-08-31T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-31T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (12, 78, 1, CAST(N'2026-09-01T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-01T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (56, 78, 2, CAST(N'2026-09-01T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-01T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (13, 79, 1, CAST(N'2026-09-02T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-02T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (57, 79, 2, CAST(N'2026-09-02T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-02T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (14, 80, 1, CAST(N'2026-09-03T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-03T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (58, 80, 2, CAST(N'2026-09-03T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-03T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (15, 81, 1, CAST(N'2026-09-04T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-04T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (59, 81, 2, CAST(N'2026-09-04T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-04T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (16, 84, 1, CAST(N'2026-09-07T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-07T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (60, 84, 2, CAST(N'2026-09-07T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-07T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (17, 85, 1, CAST(N'2026-09-08T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-08T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (61, 85, 2, CAST(N'2026-09-08T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-08T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (18, 86, 1, CAST(N'2026-09-09T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-09T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (62, 86, 2, CAST(N'2026-09-09T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-09T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (19, 87, 1, CAST(N'2026-09-10T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-10T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (63, 87, 2, CAST(N'2026-09-10T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-10T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (20, 88, 1, CAST(N'2026-09-11T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-11T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (64, 88, 2, CAST(N'2026-09-11T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-11T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (21, 91, 1, CAST(N'2026-09-14T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-14T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (65, 91, 2, CAST(N'2026-09-14T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-14T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (22, 92, 1, CAST(N'2026-09-15T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-15T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (66, 92, 2, CAST(N'2026-09-15T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-15T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (23, 93, 1, CAST(N'2026-09-16T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-16T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (67, 93, 2, CAST(N'2026-09-16T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-16T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (24, 94, 1, CAST(N'2026-09-17T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-17T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (68, 94, 2, CAST(N'2026-09-17T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-17T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (25, 95, 1, CAST(N'2026-09-18T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-18T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (69, 95, 2, CAST(N'2026-09-18T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-18T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (26, 98, 1, CAST(N'2026-09-21T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-21T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (70, 98, 2, CAST(N'2026-09-21T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-21T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (27, 99, 1, CAST(N'2026-09-22T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-22T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (71, 99, 2, CAST(N'2026-09-22T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-22T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (28, 100, 1, CAST(N'2026-09-23T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-23T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (72, 100, 2, CAST(N'2026-09-23T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-23T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (29, 101, 1, CAST(N'2026-09-24T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-24T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (73, 101, 2, CAST(N'2026-09-24T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-24T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (30, 102, 1, CAST(N'2026-09-25T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-25T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (74, 102, 2, CAST(N'2026-09-25T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-25T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (31, 105, 1, CAST(N'2026-09-28T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-28T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (75, 105, 2, CAST(N'2026-09-28T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-28T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (32, 106, 1, CAST(N'2026-09-29T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-29T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (76, 106, 2, CAST(N'2026-09-29T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-29T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (33, 107, 1, CAST(N'2026-09-30T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-30T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (77, 107, 2, CAST(N'2026-09-30T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-30T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (34, 108, 1, CAST(N'2026-10-01T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-01T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (78, 108, 2, CAST(N'2026-10-01T18:00:00.0000000' AS DateTime2), CAST(N'2026-10-01T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (35, 109, 1, CAST(N'2026-10-02T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-02T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (79, 109, 2, CAST(N'2026-10-02T18:00:00.0000000' AS DateTime2), CAST(N'2026-10-02T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (36, 112, 1, CAST(N'2026-10-05T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-05T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (80, 112, 2, CAST(N'2026-10-05T18:00:00.0000000' AS DateTime2), CAST(N'2026-10-05T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (37, 113, 1, CAST(N'2026-10-06T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-06T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (81, 113, 2, CAST(N'2026-10-06T18:00:00.0000000' AS DateTime2), CAST(N'2026-10-06T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (38, 114, 1, CAST(N'2026-10-07T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-07T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (82, 114, 2, CAST(N'2026-10-07T18:00:00.0000000' AS DateTime2), CAST(N'2026-10-07T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (39, 115, 1, CAST(N'2026-10-08T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-08T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (83, 115, 2, CAST(N'2026-10-08T18:00:00.0000000' AS DateTime2), CAST(N'2026-10-08T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (40, 116, 1, CAST(N'2026-10-09T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-09T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (84, 116, 2, CAST(N'2026-10-09T18:00:00.0000000' AS DateTime2), CAST(N'2026-10-09T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (41, 119, 1, CAST(N'2026-10-12T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-12T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (85, 119, 2, CAST(N'2026-10-12T18:00:00.0000000' AS DateTime2), CAST(N'2026-10-12T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (42, 120, 1, CAST(N'2026-10-13T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-13T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (86, 120, 2, CAST(N'2026-10-13T18:00:00.0000000' AS DateTime2), CAST(N'2026-10-13T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (43, 121, 1, CAST(N'2026-10-14T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-14T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (87, 121, 2, CAST(N'2026-10-14T18:00:00.0000000' AS DateTime2), CAST(N'2026-10-14T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (44, 122, 1, CAST(N'2026-10-15T13:00:00.0000000' AS DateTime2), CAST(N'2026-10-15T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ScheduleSplit] ([SplitId], [ScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (88, 122, 2, CAST(N'2026-10-15T18:00:00.0000000' AS DateTime2), CAST(N'2026-10-15T22:00:00.0000000' AS DateTime2))
+GO
+SET IDENTITY_INSERT [dbo].[ScheduleSplit] OFF
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (1, 63, 1, CAST(N'2026-08-17T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-17T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (2, 64, 1, CAST(N'2026-08-18T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-18T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (3, 65, 1, CAST(N'2026-08-19T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-19T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (4, 66, 1, CAST(N'2026-08-20T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-20T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (5, 67, 1, CAST(N'2026-08-21T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-21T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (6, 70, 1, CAST(N'2026-08-24T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-24T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (7, 71, 1, CAST(N'2026-08-25T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-25T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (8, 72, 1, CAST(N'2026-08-26T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-26T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (9, 73, 1, CAST(N'2026-08-27T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-27T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (10, 74, 1, CAST(N'2026-08-28T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-28T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (11, 77, 1, CAST(N'2026-08-31T13:00:00.0000000' AS DateTime2), CAST(N'2026-08-31T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (12, 78, 1, CAST(N'2026-09-01T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-01T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (13, 79, 1, CAST(N'2026-09-02T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-02T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (14, 80, 1, CAST(N'2026-09-03T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-03T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (15, 81, 1, CAST(N'2026-09-04T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-04T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (16, 84, 1, CAST(N'2026-09-07T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-07T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (17, 85, 1, CAST(N'2026-09-08T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-08T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (18, 86, 1, CAST(N'2026-09-09T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-09T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (19, 87, 1, CAST(N'2026-09-10T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-10T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (20, 88, 1, CAST(N'2026-09-11T13:00:00.0000000' AS DateTime2), CAST(N'2026-09-11T17:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (45, 63, 2, CAST(N'2026-08-17T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-17T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (46, 64, 2, CAST(N'2026-08-18T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-18T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (47, 65, 2, CAST(N'2026-08-19T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-19T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (48, 66, 2, CAST(N'2026-08-20T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-20T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (49, 67, 2, CAST(N'2026-08-21T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-21T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (50, 70, 2, CAST(N'2026-08-24T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-24T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (51, 71, 2, CAST(N'2026-08-25T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-25T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (52, 72, 2, CAST(N'2026-08-26T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-26T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (53, 73, 2, CAST(N'2026-08-27T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-27T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (54, 74, 2, CAST(N'2026-08-28T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-28T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (55, 77, 2, CAST(N'2026-08-31T18:00:00.0000000' AS DateTime2), CAST(N'2026-08-31T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (56, 78, 2, CAST(N'2026-09-01T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-01T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (57, 79, 2, CAST(N'2026-09-02T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-02T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (58, 80, 2, CAST(N'2026-09-03T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-03T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (59, 81, 2, CAST(N'2026-09-04T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-04T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (60, 84, 2, CAST(N'2026-09-07T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-07T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (61, 85, 2, CAST(N'2026-09-08T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-08T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (62, 86, 2, CAST(N'2026-09-09T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-09T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (63, 87, 2, CAST(N'2026-09-10T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-10T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[ActiveScheduleSplit] ([SplitId], [ActiveScheduleId], [SegmentNumber], [StartTime], [EndTime]) VALUES (64, 88, 2, CAST(N'2026-09-11T18:00:00.0000000' AS DateTime2), CAST(N'2026-09-11T22:00:00.0000000' AS DateTime2))
+GO
+INSERT [dbo].[GeoLocationMaster] ([LocationCode], [LocationName], [TimezoneIdentifier], [UtcOffsetMinutes], [IsActive]) VALUES (N'LOC-BLR', N'Bengaluru Offshore', N'India Standard Time', 330, 1)
+GO
+INSERT [dbo].[GeoLocationMaster] ([LocationCode], [LocationName], [TimezoneIdentifier], [UtcOffsetMinutes], [IsActive]) VALUES (N'LOC-LON', N'London Delivery Hub', N'GMT Standard Time', 0, 1)
+GO
+INSERT [dbo].[GeoLocationMaster] ([LocationCode], [LocationName], [TimezoneIdentifier], [UtcOffsetMinutes], [IsActive]) VALUES (N'LOC-NY', N'New York HQ', N'Eastern Standard Time', -300, 1)
+GO
+INSERT [dbo].[GeoLocationMaster] ([LocationCode], [LocationName], [TimezoneIdentifier], [UtcOffsetMinutes], [IsActive]) VALUES (N'LOC-PHX', N'Phoenix Operations', N'US Mountain Standard', -420, 1)
+GO
